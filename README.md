@@ -12,7 +12,7 @@ Los `INSERT`, `UPDATE`, `DELETE` y los `JOIN` se olvidan si no se usan seguido, 
 
 ## Lo que tiene
 
-- **18 lecciones en 5 unidades**: consultar, modificar, resumir, unir tablas y más allá. Incluye UPDATE y DELETE con JOIN como se escriben en SQL Server, CASE y crear tablas. Son 111 ejercicios en total.
+- **18 lecciones en 5 unidades**: consultar, modificar, resumir, unir tablas y más allá. Incluye UPDATE y DELETE con JOIN como se escriben en SQL Server, CASE y crear tablas. Son 114 ejercicios en total.
 - **Tres tipos de ejercicio**: escribir la consulta, armarla con fichas o escoger la respuesta. También hay de adivinar cuántas filas salen y de encontrar el error.
 - **Revisión de verdad**: tu consulta y la solución corren cada una en una tienda nueva y se comparan los resultados. Si llegas a lo mismo por otro camino, también vale.
 - **Qué no cuadra**: cuando fallas te enseña exactamente qué filas te faltaron y cuáles te sobraron, en vez de solo decir que está mal.

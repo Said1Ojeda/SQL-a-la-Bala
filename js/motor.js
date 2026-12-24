@@ -235,9 +235,10 @@ export function intoDe(lote) {
 }
 
 // tablas con alias de un FROM con JOIN, mas las condiciones de cada ON
-function piezasFrom(from) {
-    const trozos = from.split(/\b(?:INNER\s+)?JOIN\b/i);
-    if (/\b(LEFT|RIGHT|FULL|CROSS)\b\s*$/i.test(trozos.slice(0, -1).join(' '))) return null;
+function piezasFrom(from, cualquierJoin = false) {
+    const corte = cualquierJoin ? /\b(?:(?:LEFT|RIGHT|FULL)(?:\s+OUTER)?\s+|INNER\s+|CROSS\s+)?JOIN\b/i : /\b(?:INNER\s+)?JOIN\b/i;
+    const trozos = from.split(corte);
+    if (!cualquierJoin && /\b(LEFT|RIGHT|FULL|CROSS)\b\s*$/i.test(trozos.slice(0, -1).join(' '))) return null;
     const piezas = [];
     for (const t of trozos) {
         const m = /^\s*([\w\[\]\.]+)(?:\s+(?:AS\s+)?(?!ON\b)(\w+))?(?:\s+ON\s+([\s\S]+))?$/i.exec(t.trim());
@@ -275,7 +276,8 @@ function deleteConJoin(s) {
     const objetivo = limpiaNombre(m[1]).toLowerCase();
     const resto = m[2];
     const desde = resto.split(/\bWHERE\b/i)[0];
-    const piezas = piezasFrom(desde);
+    // aca sirve cualquier join porque el FROM se copia entero en la subconsulta
+    const piezas = piezasFrom(desde, true);
     const base = piezas && (piezas.find(p => p.alias.toLowerCase() === objetivo) || piezas.find(p => p.tabla.toLowerCase() === objetivo));
     if (!base) return s;
     return `DELETE FROM ${base.tabla} WHERE rowid IN (SELECT ${base.alias}.rowid FROM ${resto})`;
@@ -782,7 +784,7 @@ export function tablaObjetivo(lote) {
     if ((m = /^\s*INSERT\s+(?:INTO\s+)?([#\w\[\]\.]+)/i.exec(s))) return limpiaNombre(m[1]);
     // con JOIN lo que va despues del UPDATE o del DELETE puede ser el alias
     const resolver = (nombre, from) => {
-        const piezas = from ? piezasFrom(from.split(/\bWHERE\b/i)[0]) : null;
+        const piezas = from ? piezasFrom(from.split(/\bWHERE\b/i)[0], true) : null;
         const n = limpiaNombre(nombre).toLowerCase();
         const p = piezas && piezas.find(x => x.alias.toLowerCase() === n || x.tabla.toLowerCase() === n);
         return p ? p.tabla : limpiaNombre(nombre);
